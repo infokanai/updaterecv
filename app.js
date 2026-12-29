@@ -12,9 +12,9 @@
   const DEMO = {
     template: "classic", fontStyle: "sans", accentColor: "#2563eb", photoAlign: "left", photoDataUrl: "",
     personal: {
-      fullName: "Jordan Taylor", jobTitle: "Senior Product Designer & Front-End Engineer",
-      email: "jordan.taylor@example.com", phone: "+1 (555) 234-5678", location: "Austin, TX",
-      website: "https://jordantaylor.dev",
+      fullName: "Kanai", jobTitle: "Senior Product Designer & Front-End Engineer",
+      email: "kanai@example.com", phone: "+1 (555) 482-7391", location: "1847 Cedar Lane, Springfield, IL 62704",
+      website: "https://kanai.example.com",
       summary: "Product-focused designer and engineer with 7+ years building accessible web applications, design systems, and clear user workflows."
     },
     experience: [
@@ -152,7 +152,6 @@
   }
 
   function syncInputs() {
-    document.getElementById("templateSelect").value = state.template;
     document.getElementById("fontSelect").value = state.fontStyle;
     document.getElementById("customColorPicker").value = state.accentColor;
     document.getElementById("accentHexLabel").textContent = state.accentColor;
@@ -392,7 +391,6 @@
       const tip = e.target.closest(".writing-tip");
       if (tip) notice(tip.dataset.tip);
     });
-    document.getElementById("templateSelect").addEventListener("change", (e) => { state.template = e.target.value; persist(); renderPreview(); });
     document.getElementById("fontSelect").addEventListener("change", (e) => { state.fontStyle = e.target.value; persist(); renderPreview(); });
     document.getElementById("customColorPicker").addEventListener("input", (e) => { if (validHex(e.target.value)) { state.accentColor = e.target.value; persist(); renderPreview(); } });
     ["Left", "Right"].forEach((side) => document.getElementById(`align${side}Btn`).addEventListener("click", () => {
