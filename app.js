@@ -34,6 +34,7 @@
 
   let state = {};
   let memoryPhoto = "";
+  let suppressPreviewClickUntil = 0;
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   function esc(value) {
@@ -233,11 +234,32 @@
     const box = document.getElementById("a4ScaleBox");
     const sheet = document.getElementById("a4Sheet");
     if (!panel || !box || !sheet) return;
-    const available = Math.max(240, panel.clientWidth - 32);
+    const available = Math.max(160, panel.clientWidth - 20);
     const scale = available < sheet.offsetWidth ? available / sheet.offsetWidth : 1;
+    const mobile = window.innerWidth <= 640;
     box.style.transform = `scale(${scale})`;
+    box.style.transformOrigin = mobile ? "top left" : "top center";
+    box.style.marginLeft = mobile ? `${Math.max(0, (panel.clientWidth - sheet.offsetWidth * scale) / 2)}px` : "0";
     box.style.width = `${sheet.offsetWidth}px`;
     box.style.height = `${Math.round(sheet.offsetHeight * scale)}px`;
+    box.style.flexBasis = `${sheet.offsetWidth}px`;
+  }
+
+  function setMobileMode(preview) {
+    document.body.classList.toggle("mobile-preview", preview);
+    const previewButton = document.getElementById("mobilePreviewBtn");
+    const editButton = document.getElementById("mobileEditBtn");
+    const editor = document.querySelector(".editor-panel");
+    const previewPanel = document.querySelector(".preview-panel");
+    previewButton.textContent = preview ? "Edit" : "Preview";
+    editButton.style.display = preview && window.innerWidth <= 640 ? "inline-flex" : "none";
+    editor.style.display = preview ? "none" : "";
+    previewPanel.style.display = preview ? "flex" : "";
+    if (!preview) filterEditorSection("all");
+    requestAnimationFrame(() => {
+      updateScale();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
   }
 
   function updateProgress() {
@@ -250,6 +272,22 @@
     const bar = document.getElementById("progress");
     bar.setAttribute("aria-valuenow", value);
     bar.firstElementChild.style.width = `${value}%`;
+  }
+
+  function filterEditorSection(sectionId) {
+    const editor = document.querySelector(".editor-panel");
+    const filters = document.querySelectorAll(".section-filter");
+    filters.forEach((button) => button.classList.toggle("active", button.dataset.section === sectionId));
+    if (sectionId === "all") {
+      editor.classList.remove("section-filtered");
+      editor.querySelectorAll(".card").forEach((card) => card.classList.remove("section-visible"));
+    } else {
+      editor.classList.add("section-filtered");
+      editor.querySelectorAll(".card").forEach((card) => {
+        card.classList.toggle("section-visible", card.id === sectionId);
+      });
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function validate() {
@@ -383,12 +421,41 @@
     document.getElementById("pdfCancelBtn").addEventListener("click", () => document.getElementById("pdfDialog").close());
     document.getElementById("pdfContinueBtn").addEventListener("click", () => { document.getElementById("pdfDialog").close(); window.print(); });
     document.getElementById("mobilePreviewBtn").addEventListener("click", () => {
-      document.body.classList.toggle("mobile-preview");
-      document.getElementById("mobilePreviewBtn").textContent = document.body.classList.contains("mobile-preview") ? "Edit" : "Preview";
+      if (Date.now() < suppressPreviewClickUntil) return;
+      setMobileMode(!document.body.classList.contains("mobile-preview"));
     });
-    document.getElementById("onboardingBlankBtn").addEventListener("click", () => { applyState(BLANK); document.getElementById("onboardingDialog").close(); });
-    document.getElementById("onboardingDemoBtn").addEventListener("click", () => { applyState(DEMO); document.getElementById("onboardingDialog").close(); });
+    document.querySelectorAll(".section-filter").forEach((button) => {
+      button.addEventListener("click", () => filterEditorSection(button.dataset.section));
+    });
+    const editButton = document.getElementById("mobileEditBtn");
+    editButton.addEventListener("click", () => setMobileMode(false));
+    editButton.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") {
+        event.preventDefault();
+        suppressPreviewClickUntil = Date.now() + 700;
+        setMobileMode(false);
+      }
+    });
     document.getElementById("summaryTipBtn").addEventListener("click", () => notice("Use 2–3 sentences: your role, strongest domain strengths, and one measurable result."));
+    document.getElementById("chooseStyleBtn").addEventListener("click", () => document.getElementById("onboardingDialog").showModal());
+    document.getElementById("styleDialogCloseBtn").addEventListener("click", () => document.getElementById("onboardingDialog").close());
+    document.querySelectorAll(".style-card").forEach((card) => card.addEventListener("click", () => {
+      state.template = card.dataset.template;
+      syncInputs();
+      persist();
+      renderPreview();
+      document.getElementById("onboardingDialog").close();
+      notice(`${card.querySelector(".style-card-title").textContent} selected.`);
+    }));
+    document.getElementById("styleDemoBtn").addEventListener("click", () => {
+      applyState(DEMO);
+      document.getElementById("onboardingDialog").close();
+      notice("Demo resume loaded.");
+    });
+    document.getElementById("styleRestoreBtn").addEventListener("click", () => {
+      document.getElementById("onboardingDialog").close();
+      document.getElementById("importInput").click();
+    });
     window.addEventListener("resize", updateScale);
     bindDrag();
   }
@@ -402,6 +469,12 @@
       const photo = await loadPhoto();
       if (photo) { state.photoDataUrl = photo; renderPreview(); }
     }
-    if (!safeGet(KEY) && !safeGet(LEGACY_KEY)) document.getElementById("onboardingDialog").showModal();
+    const hasSaved = Boolean(safeGet(KEY) || safeGet(LEGACY_KEY));
+    if (!hasSaved) {
+      state = clone(BLANK);
+      syncInputs();
+      renderPreview();
+      document.getElementById("onboardingDialog").showModal();
+    }
   });
 })();

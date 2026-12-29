@@ -1,5 +1,5 @@
     :root {
-      --bg-app: #eef1f5;
+      --bg-app: #222831;
       --bg-card: #ffffff;
       --text-main: #18202c;
       --text-muted: #5c687a;
@@ -42,6 +42,37 @@
       white-space: nowrap;
       font-size: .82rem;
       font-weight: 600;
+    }
+
+    .section-filter {
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: transparent;
+      color: #334155;
+      white-space: nowrap;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-filter:hover,
+    .section-filter:focus-visible {
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    .section-filter.active {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .editor-panel.section-filtered .card {
+      display: none;
+    }
+
+    .editor-panel.section-filtered .card.section-visible {
+      display: block;
     }
 
     .progress {
@@ -110,6 +141,106 @@
       text-underline-offset: 2px;
     }
 
+    .style-dialog {
+      width: calc(100% - 24px);
+      max-width: 1120px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+    }
+
+    .style-dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .style-dialog-head h2,
+    .style-dialog-head p { margin-top: 0; }
+
+    .style-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .style-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border: 2px solid #d9e0e8;
+      border-radius: 10px;
+      background: #fff;
+      color: #18202c;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .style-card:hover,
+    .style-card:focus-visible {
+      border-color: #2563eb;
+      outline: none;
+    }
+
+    .style-card-title {
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .style-select {
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: #1d4ed8;
+      color: #fff;
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .style-mini {
+      display: block;
+      height: 300px;
+      padding: 22px 16px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15,23,42,.12);
+      color: #111827;
+      font-family: Arial, sans-serif;
+    }
+
+    .style-mini-header {
+      display: block;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #2563eb;
+    }
+
+    .style-mini-header b,
+    .style-mini-header small { display: block; }
+    .style-mini-header b { font-size: 16px; }
+    .style-mini-header small { margin-top: 4px; color: #475569; }
+    .style-mini-line { display: block; height: 1px; margin: 16px 0; background: #cbd5e1; }
+    .style-mini-section { display: block; margin-top: 16px; }
+    .style-mini-section b { display: block; margin-bottom: 8px; color: #2563eb; font-size: 10px; text-transform: uppercase; }
+    .style-mini-section i { display: block; height: 6px; margin: 6px 0; background: #dbe2ea; }
+    .style-mini-section i:nth-of-type(2) { width: 78%; }
+    .style-mini-grid { display: grid; grid-template-columns: 38% 62%; gap: 12px; margin-top: 14px; }
+    .style-mini-grid > span { display: block; }
+    .style-mini-grid b { display: block; margin: 10px 0 6px; color: #2563eb; font-size: 9px; text-transform: uppercase; }
+    .style-mini-grid i { display: block; height: 5px; margin: 5px 0; background: #dbe2ea; }
+    .template-modern .style-mini-header { border-bottom: 0; background: #2563eb; color: #fff; margin: -22px -16px 0; padding: 22px 16px 14px; }
+    .template-modern .style-mini-header small { color: #dbeafe; }
+    .template-executive .style-mini-header { border-bottom: 0; text-align: center; }
+    .template-executive .style-mini-section b { border-bottom: 1px solid #2563eb; padding-bottom: 4px; }
+    .template-minimalist .style-mini-header { border-bottom: 1px solid #111827; }
+    .template-minimalist .style-mini-section b { color: #111827; letter-spacing: .08em; }
+
+    .style-dialog-actions { justify-content: space-between; }
+
+    .mobile-edit-btn { display: none; }
+    #mobilePreviewBtn { display: none; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .01ms !important;
@@ -118,12 +249,6 @@
         scroll-behavior: auto !important;
       }
 
-      @media (max-width: 640px) {
-        body:not(.mobile-preview) .preview-panel { display: none; }
-        body.mobile-preview .editor-panel { display: none; }
-        body.mobile-preview .preview-panel { display: flex; }
-        body.mobile-preview .section-nav { display: none; }
-      }
     }
 
     html,
@@ -451,6 +576,7 @@
     .a4-scale-box {
       transform: scale(var(--preview-scale));
       transform-origin: top center;
+      flex: 0 0 auto;
     }
 
     /* Exact A4 Sheet */
@@ -688,6 +814,35 @@
 
     /* Mobile View (<= 640px) */
     @media (max-width: 640px) {
+      #mobilePreviewBtn {
+        display: inline-flex;
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 40;
+        box-shadow: 0 8px 24px rgba(15,23,42,.35);
+        touch-action: manipulation;
+      }
+      .section-nav {
+        top: 0;
+      }
+      .style-gallery { grid-template-columns: 1fr; }
+      .style-mini { height: 220px; }
+      body:not(.mobile-preview) .preview-panel { display: none; }
+      body.mobile-preview .editor-panel { display: none; }
+      body.mobile-preview .preview-panel { display: flex; }
+      body.mobile-preview .section-nav { display: none; }
+      body.mobile-preview .mobile-preview-btn { display: none; }
+      body.mobile-preview .mobile-edit-btn {
+        display: inline-flex;
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 40;
+        box-shadow: 0 8px 24px rgba(15,23,42,.35);
+        pointer-events: auto;
+        touch-action: manipulation;
+      }
       .app-header {
         padding: 10px 12px;
       }
@@ -720,6 +875,32 @@
 
       .preview-panel {
         padding: 12px 10px 24px;
+        min-height: calc(100vh - 56px);
+        overflow-x: hidden;
+      }
+
+      .preview-toolbar {
+        font-size: .76rem;
+      }
+
+      .a4-scale-wrapper {
+        overflow: visible;
+        min-width: 0;
+        display: block;
+      }
+
+      .a4-scale-box {
+        max-width: none;
+        flex: 0 0 auto;
+        transform-origin: top left;
+      }
+
+      .notice {
+        top: 190px;
+        right: 10px;
+        bottom: auto;
+        left: 10px;
+        max-width: none;
       }
     }
 

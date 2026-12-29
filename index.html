@@ -20,6 +20,7 @@
       <span class="badge">100% Local &bull; Free &bull; A4 Ready</span>
     </div>
     <div class="header-actions">
+      <button type="button" id="chooseStyleBtn" class="btn btn-secondary">Choose Style</button>
       <button type="button" id="startFreshBtn" class="btn btn-secondary">Start Fresh</button>
       <button type="button" id="demoBtn" class="btn btn-secondary">Load Demo</button>
       <button type="button" id="exportBtn" class="btn btn-secondary">Backup File</button>
@@ -32,14 +33,16 @@
 
   <main class="workspace">
     <nav class="section-nav no-print" aria-label="Resume editor sections">
-      <a href="#templateSection">Style</a>
-      <a href="#personalSection">Personal</a>
-      <a href="#experienceSection">Experience</a>
-      <a href="#educationSection">Education</a>
-      <a href="#extrasSection">Projects</a>
-      <a href="#skillsSection">Skills</a>
-      <button type="button" id="mobilePreviewBtn" class="btn btn-secondary">Preview</button>
+      <button type="button" class="section-filter active" data-section="all">All</button>
+      <button type="button" class="section-filter" data-section="templateSection">Style</button>
+      <button type="button" class="section-filter" data-section="personalSection">Personal</button>
+      <button type="button" class="section-filter" data-section="experienceSection">Experience</button>
+      <button type="button" class="section-filter" data-section="educationSection">Education</button>
+      <button type="button" class="section-filter" data-section="extrasSection">Projects</button>
+      <button type="button" class="section-filter" data-section="skillsSection">Skills</button>
     </nav>
+    <button type="button" id="mobilePreviewBtn" class="btn btn-primary mobile-preview-btn no-print">Preview</button>
+    <button type="button" id="mobileEditBtn" class="btn btn-primary mobile-edit-btn no-print">Edit Details</button>
     <aside class="editor-panel no-print" aria-label="Resume and CV Editor">
       <div id="progress" class="progress no-print" role="progressbar" aria-label="Resume completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
       <section class="card" id="templateSection">
@@ -187,10 +190,34 @@
     <p>This removes the current resume and photo from this browser. Export a JSON backup first if you may need it later.</p>
     <div class="dialog-actions"><button type="button" id="resetConfirmBtn" class="btn btn-danger">Reset</button><button type="button" id="resetCancelBtn" class="btn btn-secondary">Cancel</button></div>
   </dialog>
-  <dialog id="onboardingDialog" class="no-print">
-    <h2>Build your resume</h2>
-    <p>Start with a blank resume, load the demo, or restore a JSON backup. Your data stays in this browser; export a backup before clearing browser data.</p>
-    <div class="dialog-actions"><button type="button" id="onboardingBlankBtn" class="btn btn-primary">Start Blank</button><button type="button" id="onboardingDemoBtn" class="btn btn-secondary">Load Demo</button></div>
+  <dialog id="onboardingDialog" class="no-print style-dialog">
+    <div class="style-dialog-head">
+      <div><h2>Choose your resume style</h2><p>Preview all four layouts first. After you choose, the details column will open with a blank resume.</p></div>
+      <button type="button" id="styleDialogCloseBtn" class="btn btn-secondary" aria-label="Close style chooser">Close</button>
+    </div>
+    <div class="style-gallery">
+      <button type="button" class="style-card" data-template="classic">
+        <span class="style-card-title">Classic Chronological</span>
+        <span class="style-mini template-classic"><span class="style-mini-header"><b>Jordan Taylor</b><small>Product Designer</small></span><span class="style-mini-line"></span><span class="style-mini-section"><b>Experience</b><i></i><i></i></span><span class="style-mini-section"><b>Education</b><i></i></span></span>
+        <span class="style-select">Select Classic</span>
+      </button>
+      <button type="button" class="style-card" data-template="modern">
+        <span class="style-card-title">Modern Two-Column</span>
+        <span class="style-mini template-modern"><span class="style-mini-header"><b>Jordan Taylor</b><small>Product Designer</small></span><span class="style-mini-grid"><span><b>Skills</b><i></i><i></i><b>Education</b><i></i></span><span><b>Experience</b><i></i><i></i></span></span></span>
+        <span class="style-select">Select Modern</span>
+      </button>
+      <button type="button" class="style-card" data-template="executive">
+        <span class="style-card-title">Executive / CV</span>
+        <span class="style-mini template-executive"><span class="style-mini-header"><b>Jordan Taylor</b><small>Product Designer</small></span><span class="style-mini-line"></span><span class="style-mini-section"><b>Professional Summary</b><i></i><i></i></span><span class="style-mini-section"><b>Experience</b><i></i><i></i></span></span>
+        <span class="style-select">Select Executive</span>
+      </button>
+      <button type="button" class="style-card" data-template="minimalist">
+        <span class="style-card-title">Minimalist</span>
+        <span class="style-mini template-minimalist"><span class="style-mini-header"><b>Jordan Taylor</b><small>Product Designer</small></span><span class="style-mini-section"><b>Experience</b><i></i><i></i></span><span class="style-mini-section"><b>Education</b><i></i></span></span>
+        <span class="style-select">Select Minimalist</span>
+      </button>
+    </div>
+    <div class="dialog-actions style-dialog-actions"><button type="button" id="styleDemoBtn" class="btn btn-secondary">Load Demo Instead</button><button type="button" id="styleRestoreBtn" class="btn btn-secondary">Restore Backup File</button></div>
   </dialog>
   <footer class="privacy no-print">
     <strong>Privacy:</strong> resume data stays in this browser. Clearing browser data or storage eviction can erase it. Export a JSON backup before switching devices or clearing browser data.
