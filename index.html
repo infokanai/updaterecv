@@ -23,7 +23,6 @@
       <button type="button" id="chooseStyleBtn" class="btn btn-secondary">Choose Style</button>
       <button type="button" id="startFreshBtn" class="btn btn-secondary">Start Fresh</button>
       <button type="button" id="demoBtn" class="btn btn-secondary">Load Demo</button>
-      <button type="button" id="exportBtn" class="btn btn-secondary">Backup File</button>
       <button type="button" id="importBtn" class="btn btn-secondary">Restore File</button>
       <button type="button" id="resetDataBtn" class="btn btn-danger">Reset</button>
       <button type="button" id="downloadPdfBtn" class="btn btn-primary">Save As PDF</button>
@@ -82,6 +81,7 @@
         <div class="field-group">
           <label for="photoInput">Profile Photo (JPG, PNG, WebP)</label>
           <div class="photo-controls">
+            <img id="profilePhotoExample" class="profile-photo-example" src="favicon.svg" alt="Profile photo example" />
             <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" />
             <button type="button" id="removePhotoBtn" class="btn btn-ghost btn-sm">Remove Photo</button>
           </div>
@@ -172,7 +172,7 @@
   <div id="notice" class="notice no-print" role="alert" aria-live="assertive" hidden></div>
   <dialog id="pdfDialog" class="no-print">
     <h2>Save as PDF</h2>
-    <p>Choose <strong>Save as PDF</strong> in the print dialog. Use A4, portrait, 100% scale, margins: none, and enable background graphics.</p>
+    <p>Choose <strong>Save as PDF</strong> in the print dialog. Use A4, portrait, 100% scale, margins: Default, and enable background graphics.</p>
     <div class="dialog-actions"><button type="button" id="pdfContinueBtn" class="btn btn-primary">Open Print Dialog</button><button type="button" id="pdfCancelBtn" class="btn btn-secondary">Cancel</button></div>
   </dialog>
   <dialog id="resetDialog" class="no-print">

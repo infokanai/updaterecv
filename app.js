@@ -10,7 +10,7 @@
   const FONTS = ["sans", "serif", "editorial", "mono"];
 
   const DEMO = {
-    template: "classic", fontStyle: "sans", accentColor: "#2563eb", photoAlign: "left", photoDataUrl: "",
+    template: "classic", fontStyle: "sans", accentColor: "#2563eb", photoAlign: "left", photoDataUrl: "favicon.svg",
     personal: {
       fullName: "Kanai", jobTitle: "Senior Product Designer & Front-End Engineer",
       email: "kanai@example.com", phone: "+1 (555) 482-7391", location: "1847 Cedar Lane, Springfield, IL 62704",
@@ -27,7 +27,7 @@
   };
 
   const BLANK = {
-    template: "classic", fontStyle: "sans", accentColor: "#2563eb", photoAlign: "left", photoDataUrl: "",
+    template: "classic", fontStyle: "sans", accentColor: "#2563eb", photoAlign: "left", photoDataUrl: "favicon.svg",
     personal: { fullName: "", jobTitle: "", email: "", phone: "", location: "", website: "", summary: "" },
     experience: [], education: [], extras: [], skills: ""
   };
@@ -157,6 +157,8 @@
     document.getElementById("accentHexLabel").textContent = state.accentColor;
     document.getElementById("alignLeftBtn").setAttribute("aria-pressed", String(state.photoAlign === "left"));
     document.getElementById("alignRightBtn").setAttribute("aria-pressed", String(state.photoAlign === "right"));
+    document.getElementById("alignLeftBtn").classList.toggle("active", state.photoAlign === "left");
+    document.getElementById("alignRightBtn").classList.toggle("active", state.photoAlign === "right");
     document.querySelectorAll(".swatch-btn").forEach((button) => {
       const active = button.dataset.color.toLowerCase() === state.accentColor.toLowerCase();
       button.classList.toggle("active", active);
@@ -166,6 +168,7 @@
       document.getElementById(id).value = state.personal[id] || "";
     });
     document.getElementById("skillsInput").value = state.skills || "";
+    document.getElementById("profilePhotoExample").src = state.photoDataUrl || "favicon.svg";
     renderRepeaters();
     updateProgress();
   }
@@ -211,7 +214,8 @@
     sheet.className = `a4-sheet template-${state.template} font-${state.fontStyle} align-${state.photoAlign}`;
     document.documentElement.style.setProperty("--cv-accent", state.accentColor);
     const p = state.personal;
-    const photo = state.photoDataUrl ? `<img src="${state.photoDataUrl}" alt="Profile photo of ${esc(p.fullName || "resume owner")}" class="cv-photo" />` : "";
+    const photoSource = state.photoDataUrl || "favicon.svg";
+    const photo = `<img src="${esc(photoSource)}" alt="Profile photo example for ${esc(p.fullName || "resume owner")}" class="cv-photo" />`;
     const identity = `<div class="cv-identity"><h1 class="cv-name">${esc(p.fullName || "Your Name")}</h1>${p.jobTitle ? `<div class="cv-role">${esc(p.jobTitle)}</div>` : ""}<div class="cv-contact">${[p.email, p.phone, p.location, p.website].filter(Boolean).map(contactLink).join("")}</div></div>`;
     const header = state.photoAlign === "right" ? `<header class="cv-header cv-header--photo-right">${identity}${photo}</header>` : `<header class="cv-header cv-header--photo-left">${photo}${identity}</header>`;
     const section = (title, body) => body ? `<section class="cv-section"><h2 class="cv-section-title">${title}</h2>${body}</section>` : "";
@@ -398,16 +402,23 @@
     }));
     document.getElementById("photoInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
-      try { state.photoDataUrl = await resizePhoto(file); persist(); renderPreview(); notice("Photo uploaded and resized."); }
+      try {
+        state.photoDataUrl = await resizePhoto(file);
+        document.getElementById("profilePhotoExample").src = state.photoDataUrl;
+        persist(); renderPreview(); notice("Photo uploaded and resized.");
+      }
       catch (error) { notice(error.message, true); }
     });
-    document.getElementById("removePhotoBtn").addEventListener("click", () => { state.photoDataUrl = ""; persist(); renderPreview(); notice("Photo removed."); });
+    document.getElementById("removePhotoBtn").addEventListener("click", () => {
+      state.photoDataUrl = "";
+      document.getElementById("profilePhotoExample").src = "favicon.svg";
+      persist(); renderPreview(); notice("Photo removed.");
+    });
     [["addExperienceBtn", "experience", { role: "", org: "", period: "", details: "" }], ["addEducationBtn", "education", { degree: "", institution: "", period: "", details: "" }], ["addExtraBtn", "extras", { title: "", meta: "", details: "" }]].forEach(([id, collection, item]) => {
       document.getElementById(id).addEventListener("click", () => { state[collection].push(clone(item)); persist(); renderRepeaters(); renderPreview(); });
     });
     document.getElementById("startFreshBtn").addEventListener("click", () => { applyState(BLANK); notice("Blank resume started."); });
     document.getElementById("demoBtn").addEventListener("click", () => { applyState(DEMO); notice("Demo resume loaded."); });
-    document.getElementById("exportBtn").addEventListener("click", exportBackup);
     document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importInput").click());
     document.getElementById("importInput").addEventListener("change", (e) => importBackup(e.target.files[0]));
     document.getElementById("resetDataBtn").addEventListener("click", () => document.getElementById("resetDialog").showModal());

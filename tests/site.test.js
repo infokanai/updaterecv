@@ -16,7 +16,7 @@ test("active page uses external CSS and JavaScript", () => {
 
 test("page contains SEO, privacy, backup, reset, PDF, and onboarding UI", () => {
   const html = read("index.html");
-  ["meta name=\"description\"", "og:title", "twitter:card", "favicon.svg", "exportBtn", "importBtn", "resetDialog", "pdfDialog", "onboardingDialog", "privacy"].forEach((needle) => assert.ok(html.includes(needle), needle));
+  ["meta name=\"description\"", "og:title", "twitter:card", "favicon.svg", "importBtn", "resetDialog", "pdfDialog", "onboardingDialog", "privacy"].forEach((needle) => assert.ok(html.includes(needle), needle));
 });
 
 test("application supports v1 migration, JSON backup, validation, photo resize, drag ordering, and contact links", () => {
